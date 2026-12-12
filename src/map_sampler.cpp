@@ -43,18 +43,17 @@ void MapSampler::_read_blend() {
 	_region_blend = var_rb;
 }
 
-// Caches the maps of the region at p_region_loc, or clears them if there is no region
+// Caches the region at p_region_loc, or nullptr if there is none. Its maps are read on first use.
 void MapSampler::_cache_region(const Vector2i &p_region_loc) {
 	_region_loc = p_region_loc;
+	_region = _data->get_region_ptr(p_region_loc);
+	if (_region && _region->is_deleted()) {
+		_region = nullptr;
+	}
+	_maps_read = 0;
 	_height_map = nullptr;
 	_control_map = nullptr;
 	_color_map = nullptr;
-	const Terrain3DRegion *region = _data->get_region_ptr(p_region_loc);
-	if (region && !region->is_deleted()) {
-		_height_map = reinterpret_cast<const float *>(_get_map_data(region, TYPE_HEIGHT));
-		_control_map = reinterpret_cast<const float *>(_get_map_data(region, TYPE_CONTROL));
-		_color_map = _get_map_data(region, TYPE_COLOR);
-	}
 }
 
 ///////////////////////////
@@ -73,9 +72,9 @@ Color MapSampler::get_pixel(const MapType p_map_type, const Vector2i &p_vgrid) {
 	}
 	switch (p_map_type) {
 		case TYPE_HEIGHT:
-			return _height_map ? Color(_height_map[index], 0.f, 0.f, 1.f) : COLOR_NAN;
+			return _get_height_map() ? Color(_get_height_map()[index], 0.f, 0.f, 1.f) : COLOR_NAN;
 		case TYPE_CONTROL:
-			return _control_map ? Color(_control_map[index], 0.f, 0.f, 1.f) : COLOR_NAN;
+			return _get_control_map() ? Color(_get_control_map()[index], 0.f, 0.f, 1.f) : COLOR_NAN;
 		case TYPE_COLOR:
 			return get_color(p_vgrid);
 		default:
@@ -87,10 +86,10 @@ Color MapSampler::get_pixel(const MapType p_map_type, const Vector2i &p_vgrid) {
 // Returns the color map pixel including roughness in alpha, or COLOR_NAN if no region
 Color MapSampler::get_color(const Vector2i &p_vgrid) {
 	const int index = _get_index(p_vgrid);
-	if (index < 0 || !_color_map) {
+	if (index < 0 || !_get_color_map()) {
 		return COLOR_NAN;
 	}
-	const uint8_t *rgba = _color_map + index * 4;
+	const uint8_t *rgba = _get_color_map() + index * 4;
 	return Color(rgba[0] / 255.f, rgba[1] / 255.f, rgba[2] / 255.f, rgba[3] / 255.f);
 }
 
@@ -98,13 +97,13 @@ Color MapSampler::get_color(const Vector2i &p_vgrid) {
 // Returns height modified by world background region blend, ground level. NAN if a hole or no region.
 real_t MapSampler::get_modified_height(const Vector2i &p_vgrid) {
 	const int index = _get_index(p_vgrid);
-	if (index < 0 || !_height_map) {
+	if (index < 0 || !_get_height_map()) {
 		return NAN;
 	}
-	if (_control_map && is_hole(_control_map[index])) {
+	if (_get_control_map() && is_hole(_get_control_map()[index])) {
 		return NAN;
 	}
-	real_t height = _height_map[index];
+	real_t height = _get_height_map()[index];
 	if (!_blend_read) {
 		_read_blend();
 	}
