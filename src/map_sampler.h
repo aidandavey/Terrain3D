@@ -1,17 +1,14 @@
 // Copyright © 2023-2026 Cory Petkovsek, Roope Palmroos, and Contributors.
 
-// Included before the guard, so if this file is included first, terrain_3d_data.h includes it back
-// and defines MapSampler before its inline functions that use it
-#include "terrain_3d_data.h"
-
 #ifndef MAP_SAMPLER_CLASS_H
 #define MAP_SAMPLER_CLASS_H
 
 #include "constants.h"
+#include "terrain_3d_data.h"
 
 // Reads height, control, and color map data quickly, for code that makes many lookups at once, such as
 // building meshes or collision shapes, raymarching, calculating normals, or averaging brush colors. Its
-// functions match those of the same name in Terrain3DData, which use it internally, so using it
+// functions match those of the same name in Terrain3DData, several of which use it internally, so using it
 // directly is optional.
 // - It remembers the map data of the last region read, so lookups in the same region read the maps
 //   directly, without Image::get_pixel() or region lookups.
