@@ -465,14 +465,24 @@ inline void Terrain3DData::update_master_heights(const Vector2 &p_low_high) {
 	}
 }
 
-// Inline functions that use MapSampler, which must be complete. Each makes a MapSampler for one call.
-#include "map_sampler.h"
-
 // Expects descaled, snapped/floored global position - vertex grid
+// Reads one pixel directly. Use MapSampler for many lookups.
 inline Color Terrain3DData::get_pixel_descaled(const MapType p_map_type, const Vector2i &p_vgrid) const {
 	ERR_FAIL_INDEX_V_MSG(p_map_type, TYPE_MAX, COLOR_NAN, "Specified map type out of range");
-	return MapSampler(this).get_pixel(p_map_type, p_vgrid);
+	const Vector2i region_loc = V2I_DIVIDE_FLOOR(p_vgrid, _region_size);
+	const Terrain3DRegion *region = get_region_ptr(region_loc);
+	if (!region || region->is_deleted()) {
+		return COLOR_NAN;
+	}
+	const Image *map = region->get_map_ptr(p_map_type);
+	if (!map) {
+		return COLOR_NAN;
+	}
+	return map->get_pixelv(p_vgrid - region_loc * _region_size);
 }
+
+// Inline functions that use MapSampler, which must be complete. Each makes a MapSampler for one call.
+#include "map_sampler.h"
 
 // Returns the interpolated height, modified by the world background, at the global position
 inline real_t Terrain3DData::get_surface_height(const Vector3 &p_global_position) const {
