@@ -4,6 +4,7 @@
 #include "constants.h"
 #include "godot_compat.h"
 #include "logger.h"
+#include "map_sampler.h"
 #include "terrain_3d.h"
 #include "terrain_3d_data.h"
 #include "terrain_3d_util.h"

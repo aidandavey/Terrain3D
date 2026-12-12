@@ -868,6 +868,35 @@ Vector3 Terrain3DData::get_texture_id(const Vector3 &p_global_position) const {
  *  HEIGHT_FILTER_MINIMUM: Samples (1 << p_lod) ** 2 heights around the given coordinates and returns the lowest.
  * p_global_position: X and Z coordinates of the vertex. Heights will be sampled around these coordinates.
  */
+// Returns the interpolated height, modified by the world background, at the global position
+real_t Terrain3DData::get_surface_height(const Vector3 &p_global_position) const {
+	return MapSampler(this).get_surface_height(p_global_position);
+}
+
+// Expects descaled, snapped/floored global position - vertex grid
+// Returns height modified by world background region blend, ground level
+real_t Terrain3DData::get_modified_height(const Vector2i &p_vgrid) const {
+	return MapSampler(this).get_modified_height(p_vgrid);
+}
+
+// Expects a rect on the descaled vertex grid
+// Returns modified heights for every vertex in the rect, in rows: index = z * width + x, relative to
+// the rect position. Holes and vertices outside of regions are NAN. Faster than calling
+// get_modified_height() for each vertex, eg. for building collision shapes.
+PackedRealArray Terrain3DData::get_modified_heights(const Rect2i &p_vgrid_rect) const {
+	PackedRealArray heights;
+	if (p_vgrid_rect.size.x <= 0 || p_vgrid_rect.size.y <= 0) {
+		return heights;
+	}
+	heights.resize(p_vgrid_rect.size.x * p_vgrid_rect.size.y);
+	MapSampler(this).get_modified_heights(p_vgrid_rect, heights.ptrw());
+	return heights;
+}
+
+Vector3 Terrain3DData::get_normal(const Vector3 &p_global_position) const {
+	return MapSampler(this).get_normal(p_global_position);
+}
+
 Vector3 Terrain3DData::get_mesh_vertex(const int32_t p_lod, const HeightFilter p_filter, const Vector3 &p_global_position) const {
 	LOG(INFO, "Calculating vertex location");
 	Vector2i vgrid = world_to_vgrid(p_global_position);

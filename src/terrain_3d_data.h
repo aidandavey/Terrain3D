@@ -165,11 +165,11 @@ public:
 	// Height Map
 	void set_height(const Vector3 &p_global_position, const real_t p_height);
 	real_t get_height(const Vector3 &p_global_position) const;
-	inline real_t get_surface_height(const Vector3 &p_global_position) const;
-	inline real_t get_modified_height(const Vector2i &p_vgrid) const;
-	inline PackedRealArray get_modified_heights(const Rect2i &p_vgrid_rect) const;
+	real_t get_surface_height(const Vector3 &p_global_position) const;
+	real_t get_modified_height(const Vector2i &p_vgrid) const;
+	PackedRealArray get_modified_heights(const Rect2i &p_vgrid_rect) const;
 	real_t get_region_blend(const Vector2 &p_uv2) const;
-	inline Vector3 get_normal(const Vector3 &p_global_position) const;
+	Vector3 get_normal(const Vector3 &p_global_position) const;
 	bool is_in_slope(const Vector3 &p_global_position, const Vector2 &p_slope_range, const Vector3 &p_normal = V3_ZERO) const;
 
 	// Control Map
@@ -465,42 +465,20 @@ inline void Terrain3DData::update_master_heights(const Vector2 &p_low_high) {
 	}
 }
 
-// Inline functions that use MapSampler, which must be complete. Each makes a MapSampler for one call.
-#include "map_sampler.h"
-
 // Expects descaled, snapped/floored global position - vertex grid
+// Reads one pixel directly. Use MapSampler for many lookups.
 inline Color Terrain3DData::get_pixel_descaled(const MapType p_map_type, const Vector2i &p_vgrid) const {
 	ERR_FAIL_INDEX_V_MSG(p_map_type, TYPE_MAX, COLOR_NAN, "Specified map type out of range");
-	return MapSampler(this).get_pixel(p_map_type, p_vgrid);
-}
-
-// Returns the interpolated height, modified by the world background, at the global position
-inline real_t Terrain3DData::get_surface_height(const Vector3 &p_global_position) const {
-	return MapSampler(this).get_surface_height(p_global_position);
-}
-
-// Expects descaled, snapped/floored global position - vertex grid
-// Returns height modified by world background region blend, ground level
-inline real_t Terrain3DData::get_modified_height(const Vector2i &p_vgrid) const {
-	return MapSampler(this).get_modified_height(p_vgrid);
-}
-
-// Expects a rect on the descaled vertex grid
-// Returns modified heights for every vertex in the rect, in rows: index = z * width + x, relative to
-// the rect position. Holes and vertices outside of regions are NAN. Faster than calling
-// get_modified_height() for each vertex, eg. for building collision shapes.
-inline PackedRealArray Terrain3DData::get_modified_heights(const Rect2i &p_vgrid_rect) const {
-	PackedRealArray heights;
-	if (p_vgrid_rect.size.x <= 0 || p_vgrid_rect.size.y <= 0) {
-		return heights;
+	const Vector2i region_loc = V2I_DIVIDE_FLOOR(p_vgrid, _region_size);
+	const Terrain3DRegion *region = get_region_ptr(region_loc);
+	if (!region || region->is_deleted()) {
+		return COLOR_NAN;
 	}
-	heights.resize(p_vgrid_rect.size.x * p_vgrid_rect.size.y);
-	MapSampler(this).get_modified_heights(p_vgrid_rect, heights.ptrw());
-	return heights;
-}
-
-inline Vector3 Terrain3DData::get_normal(const Vector3 &p_global_position) const {
-	return MapSampler(this).get_normal(p_global_position);
+	const Image *map = region->get_map_ptr(p_map_type);
+	if (!map) {
+		return COLOR_NAN;
+	}
+	return map->get_pixelv(p_vgrid - region_loc * _region_size);
 }
 
 #endif // TERRAIN3D_DATA_CLASS_H
