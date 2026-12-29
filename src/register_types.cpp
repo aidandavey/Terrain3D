@@ -16,6 +16,8 @@ void initialize_terrain_3d_module(ModuleInitializationLevel p_level) {
 	ClassDB::register_class<Terrain3D>();
 	ClassDB::register_abstract_class<Terrain3DAssetResource>();
 	ClassDB::register_class<Terrain3DAssets>();
+	ClassDB::register_class<Terrain3DCompute>();
+	ClassDB::register_class<Terrain3DComputeManager>();
 	ClassDB::register_class<Terrain3DData>();
 	ClassDB::register_class<Terrain3DEditor>();
 	ClassDB::register_class<Terrain3DCollision>();

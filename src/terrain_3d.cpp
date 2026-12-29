@@ -40,6 +40,10 @@ void Terrain3D::_initialize() {
 		LOG(DEBUG, "Creating instancer");
 		_instancer = memnew(Terrain3DInstancer);
 	}
+	if (!_compute_manager) {
+		LOG(DEBUG, "Creating compute manager");
+		_compute_manager = memnew(Terrain3DComputeManager);
+	}
 	// Connect signals
 	// Any region was changed, update region labels
 	if (!_data->is_connected("region_map_changed", callable_mp(this, &Terrain3D::update_region_labels))) {
@@ -69,6 +73,7 @@ void Terrain3D::_initialize() {
 	// Initialize the system
 	if (!_initialized && _is_inside_world && is_inside_tree()) {
 		LOG(INFO, "Initializing main subsystems");
+		_compute_manager->initialize();
 		_data->initialize(this);
 		_material->initialize(this);
 		_assets->initialize(this);

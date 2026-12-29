@@ -145,6 +145,8 @@
     <ClInclude Include="src\generated_texture.h" />
     <ClInclude Include="src\map_sampler.h" />
     <ClInclude Include="src\target_node_3d.h" />
+    <ClInclude Include="src\terrain_3d_compute.h" />
+    <ClInclude Include="src\terrain_3d_compute_manager.h" />
     <ClInclude Include="src\terrain_3d_mesher.h" />
     <ClInclude Include="src\register_types.h" />
     <ClInclude Include="src\terrain_3d.h" />
@@ -165,6 +167,8 @@
   <ItemGroup>
     <ClCompile Include="src\generated_texture.cpp" />
     <ClCompile Include="src\map_sampler.cpp" />
+    <ClCompile Include="src\terrain_3d_compute.cpp" />
+    <ClCompile Include="src\terrain_3d_compute_manager.cpp" />
     <ClCompile Include="src\terrain_3d_mesher.cpp" />
     <ClCompile Include="src\register_types.cpp" />
     <ClCompile Include="src\terrain_3d.cpp" />
@@ -180,6 +184,7 @@
     <ClCompile Include="src\terrain_3d_util.cpp" />
     <ClCompile Include="tests\test_assets.cpp" />
     <ClCompile Include="tests\test_collision.cpp" />
+    <ClCompile Include="tests\test_compute.cpp" />
     <ClCompile Include="tests\test_data.cpp" />
     <ClCompile Include="tests\test_differs.cpp" />
     <ClCompile Include="tests\test_editor.cpp" />
@@ -239,6 +244,8 @@
     <None Include="project\addons\terrain_3d\terrain.gdextension" />
     <None Include="README.md" />
     <None Include="SConstruct" />
+    <None Include="src\shaders\compute\compute_example.glsl" />
+    <None Include="src\shaders\compute\compute_heightmap_noise.glsl" />
     <None Include="src\shaders\debug_views.glsl" />
     <None Include="src\shaders\displacement.glsl" />
     <None Include="src\shaders\displacement_buffer.glsl" />

@@ -25,6 +25,9 @@
       <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
       <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
     </Filter>
+    <Filter Include="4. Shaders\4a. Compute Shaders">
+      <UniqueIdentifier>{78cf6e8c-a8dc-44d0-80c3-19d298ae7a03}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\terrain_3d_assets.h">
@@ -89,6 +92,12 @@
     </ClInclude>
     <ClInclude Include="tests\tests.h">
       <Filter>5. Tests</Filter>
+    </ClInclude>
+    <ClInclude Include="src\terrain_3d_compute.h">
+      <Filter>6. Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\terrain_3d_compute_manager.h">
+      <Filter>6. Headers</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -166,6 +175,15 @@
     </ClCompile>
     <ClCompile Include="tests\tests.cpp">
       <Filter>5. Tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\terrain_3d_compute.cpp">
+      <Filter>7. C++</Filter>
+    </ClCompile>
+    <ClCompile Include="tests\test_compute.cpp">
+      <Filter>5. Tests</Filter>
+    </ClCompile>
+    <ClCompile Include="src\terrain_3d_compute_manager.cpp">
+      <Filter>7. C++</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -348,6 +366,9 @@
     </None>
     <None Include="project\addons\terrain_3d\extras\particle_example\particles.gdshader">
       <Filter>4. Shaders</Filter>
+    </None>
+    <None Include="src\shaders\compute\compute_example.glsl">
+      <Filter>4. Shaders\4a. Compute Shaders</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>

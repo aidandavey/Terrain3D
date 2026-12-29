@@ -7,6 +7,8 @@
 #include "target_node_3d.h"
 #include "terrain_3d_assets.h"
 #include "terrain_3d_collision.h"
+#include "terrain_3d_compute.h"
+#include "terrain_3d_compute_manager.h"
 #include "terrain_3d_data.h"
 #include "terrain_3d_editor.h"
 #include "terrain_3d_instancer.h"
@@ -52,6 +54,7 @@ private:
 	Terrain3DInstancer *_instancer = nullptr;
 	Terrain3DEditor *_editor = nullptr;
 	Object *_editor_plugin = nullptr;
+	Terrain3DComputeManager *_compute_manager = nullptr;
 
 	// Regions
 	RegionSize _region_size = SIZE_256;
@@ -165,6 +168,7 @@ public:
 	Terrain3DEditor *get_editor() const { return _editor; }
 	void set_plugin(Object *p_plugin);
 	Object *get_plugin() const { return _editor_plugin; }
+	Terrain3DComputeManager *get_compute_manager() const { return _compute_manager; }
 
 	// Regions
 	void set_region_size(const RegionSize p_size);
